@@ -3,6 +3,7 @@ package com.clinic.queue.controller;
 import com.clinic.queue.dto.request.TokenRequest;
 import com.clinic.queue.dto.response.TokenResponse;
 import com.clinic.queue.service.TokenService;
+import com.clinic.queue.service.DoctorQueueService;
 
 import jakarta.validation.Valid;
 
@@ -15,6 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -25,6 +27,7 @@ import java.time.LocalDate;
 public class TokenController {
 
     private final TokenService tokenService;
+    private final DoctorQueueService doctorQueueService;
 
     @PostMapping
     @PreAuthorize("hasRole('RECEPTIONIST')")
@@ -44,7 +47,9 @@ public class TokenController {
             @RequestParam Long doctorId,
 
             @RequestParam(required = false)
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
             LocalDate date,
 
             @PageableDefault(
@@ -58,6 +63,36 @@ public class TokenController {
                         doctorId,
                         date,
                         pageable
+                )
+        );
+    }
+
+    @PatchMapping("/{id}/complete")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<TokenResponse> completeToken(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+
+        return ResponseEntity.ok(
+                doctorQueueService.completeToken(
+                        id,
+                        authentication.getName()
+                )
+        );
+    }
+
+    @PatchMapping("/{id}/skip")
+    @PreAuthorize("hasRole('DOCTOR')")
+    public ResponseEntity<TokenResponse> skipToken(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+
+        return ResponseEntity.ok(
+                doctorQueueService.skipToken(
+                        id,
+                        authentication.getName()
                 )
         );
     }

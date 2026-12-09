@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -44,6 +45,18 @@ public class DoctorQueueService {
                         doctor.getId(),
                         tokenService.getCurrentQueueDate(),
                         pageable
+                )
+                .map(tokenService::toResponse);
+    }
+    @Transactional(readOnly = true)
+    public Optional<TokenResponse> getActiveConsultation(String email) {
+
+        User doctor = getDoctor(email);
+
+        return tokenRepository
+                .findByDoctorIdAndStatus(
+                        doctor.getId(),
+                        TokenStatus.IN_CONSULTATION
                 )
                 .map(tokenService::toResponse);
     }

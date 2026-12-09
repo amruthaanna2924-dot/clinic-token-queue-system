@@ -39,6 +39,15 @@ public class DoctorQueueController {
                 )
         );
     }
+    @GetMapping("/active")
+    public ResponseEntity<TokenResponse> getActiveConsultation(
+            Authentication authentication) {
+
+        return doctorQueueService
+                .getActiveConsultation(authentication.getName())
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
 
     @PostMapping("/call-next")
     public ResponseEntity<TokenResponse> callNext(
